@@ -1,0 +1,12 @@
+===== 1 thread =====
+     stream::mul  0.010618 s    25.282 GB/s +/- 0.41%
+   stream::triad  0.014574 s    27.627 GB/s +/- 0.49%
+===== 2 threads =====
+     stream::mul  0.019066 s    28.158 GB/s +/- 1.57%
+   stream::triad  0.025638 s    31.411 GB/s +/- 0.60%
+===== 4 threads =====
+     stream::mul  0.037025 s    29.001 GB/s +/- 0.40%
+   stream::triad  0.049817 s    32.330 GB/s +/- 0.44%
+===== 8 threads =====
+     stream::mul  0.076189 s    28.186 GB/s +/- 0.27%
+   stream::triad  0.100832 s    31.946 GB/s +/- 0.36%

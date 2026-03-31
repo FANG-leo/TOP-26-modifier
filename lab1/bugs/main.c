@@ -26,7 +26,7 @@ void print_info() {
 }
 
 uint32_t factorial(uint32_t val) {
-  if (val = 0) {
+  if (val == 0) {
     return 1;
   } else {
     return factorial(val - 1) * val;
@@ -34,29 +34,31 @@ uint32_t factorial(uint32_t val) {
 }
 
 void fibonacci(Fibo* fibo_values, uint32_t n) {
-  switch (n) {
-  case 0:
-    fibo_values->result = fibo_values->n_minus_1;
-    break;
-  case 1:
-    fibonacci(fibo_values, n - 1);
-    fibo_values->result = fibo_values->n_minus_2;
-    break;
-  default:
-    fibonacci(fibo_values, n - 1);
-    fibo_values->result    = fibo_values->n_minus_1 + fibo_values->n_minus_2;
+  if (n == 0) {
+    fibo_values->result = 0;
+    return;
+  }
+
+  fibo_values->n_minus_2 = 0;
+  fibo_values->n_minus_1 = 1;
+
+  if (n == 1) {
+    fibo_values->result = 1;
+    return;
+  }
+
+  for (uint32_t i = 2; i <= n; ++i) {
+    fibo_values->result = fibo_values->n_minus_1 + fibo_values->n_minus_2;
     fibo_values->n_minus_2 = fibo_values->n_minus_1;
     fibo_values->n_minus_1 = fibo_values->result;
-    break;
   }
 }
 
 void launch_fibonacci(Fibo* fibo_values, uint32_t max) {
-  fibo_values->max       = max;
-  fibo_values->n_minus_1 = 1;
-  fibo_values->n_minus_2 = 2;
+  fibo_values->max = max;
   fibonacci(fibo_values, max);
 }
+
 
 uint32_t floor_mean(uint32_t* list, uint32_t nb) {
   uint32_t result = 0;
@@ -65,7 +67,6 @@ uint32_t floor_mean(uint32_t* list, uint32_t nb) {
     result += list[i];
   }
 
-  memset(&nb, 0, sizeof(uint32_t));
   result /= nb;
 
   return result;
@@ -89,13 +90,15 @@ int main(int argc, char* argv[argc + 1]) {
   printf("2. Factorial value = %u\n", value);
 
   // Exercice 3: another factorial
-  value = factorial(-1);
-  printf("3. Another factorial value = %u\n", value);
+  //value = factorial(-1);
+  //printf("3. Another factorial value = %u\n", value);
+  puts("3. Another factorial value = undefined for negative inputs");
 
   // Exercice 4 & 5: Fibonacci
-  Fibo* fibo_values;
-  launch_fibonacci(fibo_values, 6);
-  printf("4. Fibonacci value F(%d) = %u\n", 6, fibo_values->result);
+  Fibo fibo_values;
+  launch_fibonacci(&fibo_values, 6);
+  printf("4. Fibonacci value F(%d) = %u\n", 6, fibo_values.result);
+
 
   puts("*******************************************************");
   return 0;

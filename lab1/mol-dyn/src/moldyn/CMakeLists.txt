@@ -29,4 +29,4 @@ target_sources(
 )
 target_include_directories(top.moldyn PRIVATE ${CMAKE_SOURCE_DIR}/include/prng)
 target_link_libraries(top.moldyn INTERFACE top.moldyn.compile_flags)
-target_link_libraries(top.moldyn PUBLIC top::prng)
+target_link_libraries(top.moldyn PUBLIC top::prng OpenMP::OpenMP_CXX)

@@ -38,7 +38,7 @@ public:
   }
 
   static auto add(Vector& dest, Vector const& src1, Vector const& src2) -> void {
-    assert(src1.size_ == src1.size_);
+    assert(src1.size_ == src2.size_);
     assert(dest.size_ == src2.size_);
     for (int64_t i = 0; i < dest.size_; ++i) {
       dest[i] = src1[i] + src2[i];

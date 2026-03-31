@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <functional>
 #include <numeric>
+#include <string>
 #include <vector>
 
 #include <fmt/core.h>
@@ -28,21 +29,22 @@ auto standard_deviation(std::array<double, N_SAMPLES> const& samples, double mea
 } // namespace utils
 
 template <typename Fn, typename... Args>
-auto benchmark(std::string const& name, Fn fn, Args&&... args) -> void {
+auto benchmark(std::string const& name, size_t size, size_t bytes_per_element, Fn fn, Args&&... args) -> void {
   std::array<double, N_SAMPLES> epochs;
 
   for (size_t it = 0; it < N_SAMPLES; ++it) {
-    // auto t0 = ...?;
+    auto t0 = std::chrono::steady_clock::now();
     for (size_t rep = 0; rep < 100; ++rep) {
       std::invoke(fn, std::forward<Args>(args)...);
     }
-    // auto t1 = ...?;
-    // epochs[it] = ...?;
+    auto t1    = std::chrono::steady_clock::now();
+    epochs[it] = std::chrono::duration<double>(t1 - t0).count() / 100.0;
   }
 
-  double mean = utils::mean(epochs);
-  double sdev = utils::standard_deviation(epochs, mean);
-  fmt::print("{:>16} {:9.3} {:<10} +/- {:4.2}%\n", name, mean, "...?", sdev);
+  double mean          = utils::mean(epochs);
+  double sdev          = utils::standard_deviation(epochs, mean);
+  double bandwidth_gbs = (double(size) * double(bytes_per_element)) / mean / 1.0e9;
+  fmt::print("{:>16} {:9.6f} s {:9.3f} GB/s +/- {:4.2f}%\n", name, mean, bandwidth_gbs, sdev);
 }
 
 auto main(int argc, char* argv[]) -> int {
@@ -60,9 +62,9 @@ auto main(int argc, char* argv[]) -> int {
   stream::init(c, 0.0);
 
   stream::copy(c, a);
-  benchmark("stream::mul", [&]() { stream::mul(b, 2.0, c); });
+  benchmark("stream::mul", size, 2 * sizeof(double), [&]() { stream::mul(b, 2.0, c); });
   stream::add(a, b, c);
-  benchmark("stream::triad", [&]() { stream::triad(c, 0.5, a, b); });
+  benchmark("stream::triad", size, 3 * sizeof(double), [&]() { stream::triad(c, 0.5, a, b); });
   [[maybe_unused]] auto _ = stream::dot(a, b);
 
   return 0;

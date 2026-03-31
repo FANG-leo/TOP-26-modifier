@@ -47,28 +47,30 @@ auto benchmark(int64_t size, int64_t reps) -> void {
   Vector<double> a(size, 1.0);
   Vector<double> b(size, 2.0);
   Vector<double> c(size, 0.0);
+  volatile double checksum = 0.0;
 
   auto t0 = high_resolution_clock::now();
   for (int64_t r = 0; r < reps; ++r) {
     Vector<double>::add(c, a, b);
+    checksum += c[r % size];
   }
   auto t1      = high_resolution_clock::now();
   auto elapsed = t1 - t0;
 
   fmt::print(
     "{0:─^79}\n"
-    "Elapsed time: {1}, average: {2}\n"
+    "Elapsed time: {1}, average: {2}, checksum: {3}\n"
     "{0:─^79}\n",
     "",
     elapsed,
-    elapsed / reps
+    elapsed / reps,
+    checksum
   );
   print_results(a, b, c);
 }
 
 auto main(int argc, char* argv[]) -> int {
   print_info();
-  int useless = 42;
   benchmark(VECTOR_SIZE, REPETITIONS);
   return 0;
 }
